@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="cs" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mýtsko-Choceňská malofotbálková liga</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: #020617;
+      color: #e2e8f0;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(15, 23, 42, 0.88) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .nav-scroll::-webkit-scrollbar { height: 4px; }
+    .nav-scroll::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.5); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Top Role Switcher Bar -->
+  <div class="bg-slate-950 border-b border-slate-800/90 text-xs">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Sezóna 2026 • Formát 4+1
+        </span>
+        <span class="text-slate-400 hidden sm:inline">Předseda ligy &amp; rozhodčí: <strong class="text-white">Samuel Popp</strong></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="roleSwitcher" class="text-slate-400 font-medium">Aktivní role:</label>
+        <select id="roleSwitcher" class="bg-slate-900 border border-slate-700 rounded-full px-3 py-1 text-slate-100 font-medium focus:outline-none focus:border-emerald-400">
+          <option value="public">Veřejnost (jen čtení)</option>
+          <option value="president" selected>Samuel Popp (Předseda &amp; rozhodčí)</option>
+          <option value="co_owner_1">Spolumajitel 1 (hrající za Kopačky u Hasičárny)</option>
+          <option value="co_owner_2">Spolumajitel 2 (hrající za FK Brambůrečci)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <button data-nav="home" class="flex items-center gap-3 text-left group cursor-pointer shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-lime-400 text-slate-950 flex items-center justify-center font-black shadow-lg shadow-emerald-500/20">
+          MC
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-emerald-300 transition">
+            Mýtsko-Choceňská malofotbálková liga
+          </div>
+          <div class="text-[11px] text-slate-400">Vysoké Mýto • Choceň • Oficiální web</div>
+        </div>
+      </button>
+
+      <nav class="nav-scroll flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-1">
+        <button data-nav="home" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer">Úvod</button>
+        <button data-nav="standings" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer">Tabulky</button>
+        <button data-nav="results" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer">Výsledky</button>
+        <button data-nav="teams" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer">Týmy</button>
+        <button data-nav="stream" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer">Videopřenos</button>
+        <button data-nav="about" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer">O nás</button>
+        <button data-nav="referees" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5 border border-amber-400/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20 cursor-pointer">
+          <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span>Rozhodčí a komise</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- Active Role Banner -->
+    <div id="roleBanner" class="card rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm"></div>
+
+    <!-- SECTION: HOME -->
+    <section id="sec-home" class="page-section space-y-6">
+      <div class="card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 grid lg:grid-cols-3 gap-6 items-center">
+          <div class="lg:col-span-2 space-y-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+              Po odehraném 3. kole • 4 týmy • 6 zápasů
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+              Mýtsko-Choceňská malofotbálková liga
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+              Soutěž v malé kopané (4+1) z Vysokého Mýta, Chocně a okolí. Sledujte aktuální tabulku, kompletní výsledky s minutami gólů a karet, soupisky týmů i disciplinární komisi vedenou jediným předsedou a rozhodčím <strong class="text-white">Samuelem Poppem</strong>.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button data-nav="standings" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+                Tabulka a střelci
+              </button>
+              <button data-nav="referees" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/40 font-semibold text-sm transition cursor-pointer">
+                Rozhodčí a komise
+              </button>
+              <button data-nav="stream" class="px-4 py-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-200 border border-purple-400/40 font-semibold text-sm transition cursor-pointer">
+                Videopřenos (Twitch)
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="text-xs uppercase tracking-wider text-purple-300 font-bold">Živý přenos / Záznam</div>
+            <div class="text-base font-bold text-white">Mejťáci vs Popelnice</div>
+            <div class="text-xs text-slate-400">Kanál: twitch.tv/fanik1713</div>
+            <a href="https://www.twitch.tv/fanik1713" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition">
+              Otevřít na Twitchi →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white">Aktuální pořadí (po 3. kole)</h2>
+            <button data-nav="standings" class="text-xs text-emerald-400 hover:underline cursor-pointer">Detail →</button>
+          </div>
+          <div id="homeStandings" class="space-y-2"></div>
+        </div>
+
+        <div class="card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white">Poslední výsledky (3. kolo)</h2>
+            <button data-nav="results" class="text-xs text-emerald-400 hover:underline cursor-pointer">Všechna kola →</button>
+          </div>
+          <div id="homeRecentResults" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-5 space-y-3">
+        <h2 class="text-lg font-bold text-white">Nejlepší střelci</h2>
+        <div id="homeTopScorers" class="grid sm:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- SECTION: STANDINGS -->
+    <section id="sec-standings" class="page-section hidden space-y-6">
+      <div class="card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-black text-white">Aktuální tabulka ligy</h1>
+            <p class="text-xs text-slate-400">Přepínejte mezi oficiálním zápisem ze screenshotu a živým přepočtem z výsledků.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs">
+            <button id="modeOfficialBtn" class="px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Oficiální zápis ze screenshotu</button>
+            <button id="modeCalculatedBtn" class="px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Přepočet z výsledků</button>
+          </div>
+        </div>
+
+        <div id="standingsModeNote" class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2 hidden"></div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-3 px-2">#</th>
+                <th class="py-3 px-2">Tým</th>
+                <th class="py-3 px-2 text-center">Z</th>
+                <th class="py-3 px-2 text-center">V</th>
+                <th class="py-3 px-2 text-center">R</th>
+                <th class="py-3 px-2 text-center">P</th>
+                <th class="py-3 px-2 text-center">Skóre</th>
+                <th class="py-3 px-2 text-center">Rozdíl</th>
+                <th class="py-3 px-2 text-center">Body</th>
+              </tr>
+            </thead>
+            <tbody id="standingsBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-6 space-y-4">
+        <h2 class="text-xl font-bold text-white">Tabulka střelců</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-2">#</th>
+                <th class="py-2.5 px-2">Hráč</th>
+                <th class="py-2.5 px-2">Tým</th>
+                <th class="py-2.5 px-2 text-center">Góly</th>
+              </tr>
+            </thead>
+            <tbody id="scorersBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: RESULTS -->
+    <section id="sec-results" class="page-section hidden space-y-6">
+      <div class="card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-black text-white">Výsledky a rozpis utkání</h1>
+            <p class="text-xs text-slate-400">Kompletní přehled 1.–3. kola včetně hal, střelců a karet.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="roundFilter" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white">
+              <option value="all">Všechna kola</option>
+              <option value="1">1. kolo</option>
+              <option value="2">2. kolo</option>
+              <option value="3">3. kolo</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Staff Add Match Form -->
+        <div id="addMatchBox" class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3 hidden">
+          <h2 class="text-sm font-bold text-white uppercase tracking-wider">Přidat nový zápas (vedení ligy)</h2>
+          <form id="addMatchForm" class="grid sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+            <input id="mRound" type="number" min="1" value="4" placeholder="Kolo" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" required />
+            <input id="mDate" type="text" value="26.12.2026 14:00" placeholder="Datum a čas" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" required />
+            <select id="mHome" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select>
+            <div class="flex items-center gap-1.5">
+              <input id="mHomeGoals" type="number" min="0" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm text-white text-center" required />
+              <span class="text-slate-400 font-bold">:</span>
+              <input id="mAwayGoals" type="number" min="0" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm text-white text-center" required />
+            </div>
+            <select id="mAway" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select>
+            <input id="mVenue" type="text" value="Hasičárna, Choceň" placeholder="Hala / hřiště" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" required />
+            <input id="mEvents" type="text" placeholder="Zápis gólů a karet (volitelné)" class="sm:col-span-2 lg:col-span-5 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm cursor-pointer">
+              Uložit zápas
+            </button>
+          </form>
+        </div>
+
+        <div id="matchesList" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- SECTION: TEAMS -->
+    <section id="sec-teams" class="page-section hidden space-y-6">
+      <div class="card rounded-2xl p-6 space-y-4">
+        <h1 class="text-2xl font-black text-white">Týmy a kompletní soupisky</h1>
+        <p class="text-xs text-slate-400">Včetně ročníků, počtu gólů, kapitánů (C), asistentů (A), hostování a střídavých startů.</p>
+        <div id="teamsGrid" class="grid lg:grid-cols-2 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- SECTION: STREAM -->
+    <section id="sec-stream" class="page-section hidden space-y-6">
+      <div class="card rounded-2xl p-6 space-y-5">
+        <h1 class="text-2xl font-black text-white">Videopřenos</h1>
+        <p class="text-slate-300 text-sm leading-relaxed">
+          Sledujte živé přenosy i záznamy vybraných utkání Mýtsko-Choceňské malofotbálkové ligy. Videozáznam zároveň slouží jako podpůrný podklad pro komisi rozhodčích.
+        </p>
+        <div id="streamsList" class="grid md:grid-cols-2 gap-4"></div>
+
+        <div id="addStreamBox" class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3 hidden">
+          <h2 class="text-sm font-bold text-white uppercase tracking-wider">Přidat odkaz na videopřenos (vedení ligy)</h2>
+          <form id="addStreamForm" class="grid sm:grid-cols-3 gap-2.5">
+            <input id="sTitle" type="text" placeholder="Název zápasu (např. 4. kolo)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" required />
+            <input id="sUrl" type="url" placeholder="https://www.twitch.tv/..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" required />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm cursor-pointer">
+              Přidat stream
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: ABOUT -->
+    <section id="sec-about" class="page-section hidden space-y-6">
+      <div class="card rounded-2xl p-6 sm:p-8 space-y-5">
+        <h1 class="text-2xl sm:text-3xl font-black text-white">O nás a pravidla ligy</h1>
+        <p class="text-slate-200 leading-relaxed">
+          Mýtsko-Choceňská malofotbálková liga spojuje amatérské i pokročilé hráče malé kopané z Chocně, Vysokého Mýta a okolí. Chceme kvalitní fotbal v přátelské atmosféře, jasná pravidla, pravidelný herní program po celou sezónu a férové vedení soutěže.
+        </p>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2">
+            <h2 class="font-bold text-emerald-300 text-sm uppercase tracking-wider">Herní formát a hřiště</h2>
+            <p class="text-sm text-slate-300">
+              Fotbal se hraje ve formátu <strong class="text-white">4+1</strong> na hřišti <strong class="text-white">„Hasičárna“ v Chocni</strong>, případně po domluvě ve <strong class="text-white">Vysokém Mýtě</strong>.
+            </p>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2">
+            <h2 class="font-bold text-emerald-300 text-sm uppercase tracking-wider">Bodování</h2>
+            <p class="text-sm text-slate-300">
+              Výhra: <strong class="text-emerald-300">3 body</strong> • Remíza: <strong class="text-amber-300">1 bod</strong> • Prohra: <strong class="text-slate-400">0 bodů</strong>.
+            </p>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2 sm:col-span-2">
+            <h2 class="font-bold text-rose-300 text-sm uppercase tracking-wider">Disciplína a fauly</h2>
+            <p class="text-sm text-slate-300">
+              Úmyslné tvrdé faulování je přísně zakázáno a může vést k <strong class="text-white">odečtu bodů</strong>, stopce na zápasy nebo případně <strong class="text-white">vyloučení ze soutěže</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 pt-2">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-400">Instagram</div>
+            <div class="text-base font-bold text-emerald-300 mt-1">FC Kopačky u Hasičárny</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-400">Telefon</div>
+            <div class="text-base font-bold text-white mt-1">732 325 115</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: REFEREES & COMMISSION -->
+    <section id="sec-referees" class="page-section hidden space-y-6">
+      <div class="card rounded-2xl p-6 space-y-4 border-amber-400/30">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-black text-white">Rozhodčí a komise rozhodčích</h1>
+            <p class="text-xs sm:text-sm text-amber-300 font-semibold">Samuel Popp — Předseda ligy a rozhodčí (konečné slovo)</p>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-200 leading-relaxed">
+          Férová soutěž stojí na tom, že nikdo nesmí rozhodovat o trestu vlastního týmu. Komisi tvoří <strong class="text-white">Samuel Popp</strong> (jediný předseda ligy a rozhodčí) a <strong class="text-white">dva spolumajitelé</strong>. Pokud dostane trest tým, za který spolumajitel hraje, systém mu automaticky uzamkne hlasování i úpravu trestu a konečné rozhodnutí provede Samuel Popp.
+        </p>
+
+        <div class="grid sm:grid-cols-3 gap-3 pt-1">
+          <div class="bg-slate-950/70 border border-amber-400/40 rounded-xl p-3.5">
+            <div class="text-[11px] uppercase font-bold text-amber-300">Předseda ligy &amp; rozhodčí</div>
+            <div class="text-sm font-bold text-white mt-0.5">Samuel Popp</div>
+            <div class="text-xs text-slate-400 mt-1">Konečné slovo, přehlasování i uzavření trestů</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
+            <div class="text-[11px] uppercase font-bold text-slate-400">Spolumajitel 1</div>
+            <div class="text-sm font-bold text-white mt-0.5">Člen komise</div>
+            <div class="text-xs text-rose-300 mt-1 font-medium">Zámek střetu zájmů: Kopačky u Hasičárny</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
+            <div class="text-[11px] uppercase font-bold text-slate-400">Spolumajitel 2</div>
+            <div class="text-sm font-bold text-white mt-0.5">Člen komise</div>
+            <div class="text-xs text-rose-300 mt-1 font-medium">Zámek střetu zájmů: FK Brambůrečci</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Sanction Form (Samuel Popp or non-conflicted co-owner) -->
+      <div id="newSanctionBox" class="card rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-bold text-white">Nahlásit nový disciplinární případ</h2>
+        <form id="newSanctionForm" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <select id="sTeam" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" required></select>
+          <input id="sPlayer" type="text" placeholder="Jméno hráče" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" required />
+          <input id="sOffense" type="text" placeholder="Provinění (např. ČK)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" required />
+          <input id="sBan" type="number" min="0" max="20" value="1" placeholder="Stopka (zápasy)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" required />
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm cursor-pointer">
+            Zadat případ
+          </button>
+        </form>
+        <div id="sanctionFormLockMsg" class="text-xs font-semibold text-rose-300 bg-rose-500/15 border border-rose-500/40 rounded-lg px-3 py-2 hidden">
+          Střet zájmů – hlasování uzamčeno. U tohoto týmu nesmíte zadávat ani upravovat trest.
+        </div>
+      </div>
+
+      <!-- Sanctions List -->
+      <div class="card rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-bold text-white">Disciplinární případy</h2>
+        <div id="sanctionsList" class="space-y-4"></div>
+      </div>
+
+      <!-- Audit Log & Backup -->
+      <div class="card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-white">Audit log a záloha dat</h2>
+          <div id="backupControls" class="flex flex-wrap items-center gap-2 hidden">
+            <button id="exportBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs font-semibold cursor-pointer">
+              Export JSON
+            </button>
+            <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs font-semibold cursor-pointer">
+              Import JSON
+              <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="resetDemoBtn" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/40 text-xs font-semibold cursor-pointer">
+              Obnovit výchozí data
+            </button>
+          </div>
+        </div>
+        <div id="auditLogList" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-950 border-t border-slate-800 mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
+      <div>
+        <strong class="text-slate-200">Mýtsko-Choceňská malofotbálková liga</strong> • Předseda &amp; rozhodčí: Samuel Popp
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <span>Instagram: <strong class="text-emerald-300">FC Kopačky u Hasičárny</strong></span>
+        <span>Telefon: <strong class="text-white">732 325 115</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'mc_liga_full_v2';
+
+      const ROLES = {
+        public: { id: 'public', name: 'Veřejnost', badge: 'Pouze čtení', conflictTeams: [] },
+        president: { id: 'president', name: 'Samuel Popp', badge: 'Předseda ligy & rozhodčí', conflictTeams: [] },
+        co_owner_1: { id: 'co_owner_1', name: 'Spolumajitel 1', badge: 'Spolumajitel • konflikt: Kopačky u Hasičárny', conflictTeams: ['kopacky'] },
+        co_owner_2: { id: 'co_owner_2', name: 'Spolumajitel 2', badge: 'Spolumajitel • konflikt: FK Brambůrečci', conflictTeams: ['bramburecci'] }
+      };
+
+      const defaultState = {
+        activeRole: 'president',
+        standingsMode: 'official',
+        teams: [
+          {
+            id: 'popelnice',
+            name: 'Žluté Popelnice',
+            altName: 'Modré Popelnice',
+            short: 'POP',
+            description: 'Velice silný tým který je složený z fotbalistů co nabídla akademie FK Choceň. Můžeme se těšit na ofenzivní fotbal a promyšlenou hru.',
+            official: { played: 3, won: 3, drawn: 0, lost: 0, gf: 35, ga: 4, pts: 9 },
+            players: [
+              { name: 'Max Mrklas', year: '2012', goals: 7, note: 'C' },
+              { name: 'Filip Gerčák', year: '2012', goals: 7, note: 'A' },
+              { name: 'Pavel Drahoš', year: '2012', goals: 1, note: '' },
+              { name: 'Tobiáš Krejza', year: '2013', goals: 5, note: '' },
+              { name: 'David Koller', year: '2011', goals: 0, note: '' },
+              { name: 'Damian Kaplan', year: '2013', goals: 7, note: '' },
+              { name: 'Libor Gerčák st.', year: '1974', goals: 1, note: '' },
+              { name: 'Metoděj Marek', year: '', goals: 1, note: '' }
+            ]
+          },
+          {
+            id: 'mejtaci',
+            name: 'Mejťáci Kebabáci',
+            altName: 'Mejťáci Kebabáci',
+            short: 'MEJ',
+            description: 'Tým z Vysokého Mýta který je složen ze zkušených hráčů kteří bojují nejen na hřišti, ale i mimo něj. Srdeční záležitost.',
+            official: { played: 3, won: 2, drawn: 0, lost: 1, gf: 12, ga: 21, pts: 6 },
+            players: [
+              { name: 'Jindřich Horyna', year: '2013', goals: 1, note: 'C' },
+              { name: 'Lukáš Janouch', year: '2013', goals: 0, note: '' },
+              { name: 'Filip Jakl', year: '2013', goals: 2, note: '' },
+              { name: 'Matyáš Kubatka', year: '2013', goals: 0, note: '' },
+              { name: 'Josef Jiráský', year: '2013', goals: 0, note: '' },
+              { name: 'Matyáš Ritter', year: '2013', goals: 1, note: '' },
+              { name: 'Lukáš Honza', year: '2013', goals: 0, note: '' },
+              { name: 'Hugo Pácha', year: '2010', goals: 1, note: 'A' },
+              { name: 'Tomáš Hlásecký', year: '2013', goals: 0, note: '' },
+              { name: 'Vojtěch Dostál', year: '2010', goals: 0, note: '' },
+              { name: 'Jan Jiráský', year: '2009', goals: 1, note: '' },
+              { name: 'Vojtěch Maixner', year: '', goals: 1, note: '' }
+            ]
+          },
+          {
+            id: 'bramburecci',
+            name: 'FK Brambůrečci',
+            altName: 'FK Brambůrečci',
+            short: 'BRA',
+            description: 'Tým složený hlavně z bojovných hráčů, kteří hrají pro tým a jsou velcí srdcaři. Jejich fotbal bude harramball, inspirovaný Arsenalem.',
+            official: { played: 3, won: 1, drawn: 0, lost: 2, gf: 7, ga: 15, pts: 3 },
+            players: [
+              { name: 'Michal Řehák', year: '2013', goals: 2, note: 'C' },
+              { name: 'Jan Kroulík', year: '2013', goals: 1, note: '' },
+              { name: 'Radek Pohorský', year: '2014', goals: 1, note: 'A' },
+              { name: 'Matyáš Štanglica', year: '2013', goals: 0, note: '' },
+              { name: 'Jiří Krejčí', year: '2013', goals: 0, note: '' },
+              { name: 'Leonard Palek', year: '2014', goals: 0, note: '' },
+              { name: 'Lukáš Dohnal', year: '2013', goals: 0, note: '' },
+              { name: 'Alex Andrle', year: '2013', goals: 0, note: '' },
+              { name: 'Vojtěch Martinovský', year: '2014', goals: 0, note: 'hostování' },
+              { name: 'Radim Samšeňák', year: '2013', goals: 1, note: '' },
+              { name: 'Matyáš Martinec', year: '2015', goals: 0, note: '' },
+              { name: 'Lukáš Martinec', year: '2008', goals: 0, note: '' },
+              { name: 'Daniel Šrut', year: '2014', goals: 2, note: '' }
+            ]
+          },
+          {
+            id: 'kopacky',
+            name: 'Kopačky u Hasičárny',
+            altName: 'FC Kopačky u Hasičárny',
+            short: 'KOP',
+            description: 'Zakladatelský tým, který hraje precizní fotbal na úrovni a taky tým, který se nebojí přitvrdit v osobních soubojích.',
+            official: { played: 3, won: 0, drawn: 0, lost: 3, gf: 6, ga: 20, pts: 0 },
+            players: [
+              { name: 'František Kašpar', year: '2010', goals: 0, note: '' },
+              { name: 'Jáchym Novák', year: '2011', goals: 1, note: 'C' },
+              { name: 'Jakub Hanus', year: '2014', goals: 0, note: '' },
+              { name: 'Jaroslav Jeřábek', year: '', goals: 3, note: '' },
+              { name: 'Daniel Hoffman', year: '2011', goals: 0, note: '' },
+              { name: 'Jan Stejskal', year: '2011', goals: 0, note: 'střídavý start, A' },
+              { name: 'Václav Wayrauch', year: '2011', goals: 0, note: '' },
+              { name: 'Pavel Medřický', year: '2011', goals: 0, note: '' },
+              { name: 'Patrik Tomka', year: '2012', goals: 0, note: '' },
+              { name: 'Radek Jiskra', year: '2011', goals: 0, note: '' },
+              { name: 'Antonín Mareš', year: '2011', goals: 0, note: '' },
+              { name: 'Jan Hlásecký', year: '2010', goals: 0, note: '' },
+              { name: 'Marek Skřepský', year: '', goals: 0, note: '' },
+              { name: 'Tomáš Holub', year: '', goals: 1, note: '' },
+              { name: 'Damián Kukla', year: '', goals: 3, note: '' },
+              { name: 'Vilém Dejdar', year: '', goals: 1, note: '' }
+            ]
+          }
+        ],
+        matches: [
+          {
+            id: 'm1',
+            round: 1,
+            date: '21.11.2026 14:00',
+            venue: 'Hasičárna, Choceň',
+            homeId: 'kopacky',
+            awayId: 'mejtaci',
+            homeGoals: 3,
+            awayGoals: 4,
+            events: "Mejťáci: 9' Jakl, 12' Horyna, 14' OG Jiráský, 16' Pácha, 18' Janouch ŽK, 19' Ritter. Kopačky: 38' Jeřábek, 54' Skřepský ŽK, 57' Jeřábek (P)."
+          },
+          {
+            id: 'm2',
+            round: 1,
+            date: '21.11.2026 15:00',
+            venue: 'Hasičárna, Choceň',
+            homeId: 'popelnice',
+            awayId: 'bramburecci',
+            homeGoals: 8,
+            awayGoals: 0,
+            events: "Popelnice: 21' Gerčák, 34' Kadlan, 38' Mrklos, 42' Krejza, 48' Mrklos, 57' Mrklos, 59' Gerčák, 60+1' Mrklos. Brambůrečci: 55' Krejčí ČK."
+          },
+          {
+            id: 'm3',
+            round: 2,
+            date: '05.12.2026 14:00',
+            venue: 'Vraclavská hala Vysoké Mýto',
+            homeId: 'mejtaci',
+            awayId: 'bramburecci',
+            homeGoals: 6,
+            awayGoals: 5,
+            events: "Mejťáci: 6' Kukla, 13' ŽK Maixner, 18' Štanglica OG, 32' Kukla, 42' Jiráský, 49' Jakl, 56' Kukla. Brambůrečci: 4' Samšeňák, 16' Kroulík, 24' Martinovský, 34' ŽK Martinovský, 38' 2.ŽK-ČK Martinovský, 52' Řehák, 54' Pohorský, 55' Řehák."
+          },
+          {
+            id: 'm4',
+            round: 2,
+            date: '05.12.2026 15:30',
+            venue: 'Vraclavská hala Vysoké Mýto',
+            homeId: 'kopacky',
+            awayId: 'popelnice',
+            homeGoals: 2,
+            awayGoals: 14,
+            events: "Popelnice: 7' Kaplan, 18' Kaplan, 19' ČK Koller, 20' Kaplan, 26' Kaplan, 28' Gerčák ml., 38' Gerčák ml., 39' Gerčák ml., 39' ŽK Kaplan, 42' Gerčák ml., 45' Gerčák ml., 54' Kaplan, 56' Skála OG, 57' Dejdar OG, 57' Drahoš, 60' Gerčák ml. Kopačky: 29' Jeřábek, 32' Holub."
+          },
+          {
+            id: 'm5',
+            round: 3,
+            date: '19.12.2026 14:30',
+            venue: 'Nejzbach hala Vysoké Mýto',
+            homeId: 'kopacky',
+            awayId: 'bramburecci',
+            homeGoals: 1,
+            awayGoals: 2,
+            events: "Kopačky: 17' Novák, 20' ŽK Tomka, 56' ŽK Kašpar. Brambůrečci: 9' Šrut, 39' ŽK Samšeňák, 51' Šrut."
+          },
+          {
+            id: 'm6',
+            round: 3,
+            date: '19.12.2026 15:45',
+            venue: 'Nejzbach hala Vysoké Mýto',
+            homeId: 'mejtaci',
+            awayId: 'popelnice',
+            homeGoals: 2,
+            awayGoals: 13,
+            events: "Popelnice: 2' Mrklas, 8' Kaplan, 10' Krejza, 12' Krejza, 18' Krejza, 21' Mrklas, 24' Krejza, 27' Marek, 28' Mrklas. Kebabáci: 9' Maixner, 21' ŽK Horyna, 42' Dejdar, 53' ČK Čáp, 58' Dejdar."
+          }
+        ],
+        sanctions: [
+          { id: 's1', teamId: 'bramburecci', player: 'Jiří Krejčí', offense: "55' ČK (1. kolo)", proposedBan: 2, finalBan: null, status: 'proposed', decidedBy: null },
+          { id: 's2', teamId: 'bramburecci', player: 'Vojtěch Martinovský', offense: "38' 2.ŽK-ČK (2. kolo)", proposedBan: 1, finalBan: null, status: 'proposed', decidedBy: null },
+          { id: 's3', teamId: 'popelnice', player: 'David Koller', offense: "19' ČK (2. kolo)", proposedBan: 2, finalBan: null, status: 'proposed', decidedBy: null },
+          { id: 's4', teamId: 'mejtaci', player: 'Čáp', offense: "53' ČK (3. kolo)", proposedBan: 1, finalBan: null, status: 'proposed', decidedBy: null },
+          { id: 's5', teamId: 'kopacky', player: 'František Kašpar', offense: "56' ŽK – opakované protesty (ukázka zámku střetu zájmů)", proposedBan: 1, finalBan: null, status: 'proposed', decidedBy: null }
+        ],
+        streams: [
+          { id: 'st1', title: 'Mejťáci vs Popelnice', url: 'https://www.twitch.tv/fanik1713', platform: 'Twitch' }
+        ],
+        auditLog: [
+          { id: 'a1', time: '20.12.2026 13:28', actor: 'Samuel Popp (Předseda & rozhodčí)', detail: 'Načteny oficiální výsledky 1.–3. kola, soupisky týmů a disciplinární případy.' }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+      let activeTab = 'home';
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
+      }
+
+      function toast(msg, type = 'info') {
+        const el = document.createElement('div');
+        el.className = `px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl ${
+          type === 'error'
+            ? 'bg-rose-950/95 border-rose-500/60 text-rose-100'
+            : 'bg-slate-900/95 border-emerald-500/60 text-emerald-100'
+        }`;
+        el.textContent = msg;
+        document.getElementById('toastContainer').appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      function addAudit(detail) {
+        const r = ROLES[state.activeRole];
+        state.auditLog.unshift({
+          id: 'a_' + Date.now(),
+          time: new Date().toLocaleString('cs-CZ', { dateStyle: 'short', timeStyle: 'short' }),
+          actor: `${r.name}`,
+          detail
+        });
+      }
+
+      function getTeam(id) {
+        return state.teams.find(t => t.id === id) || { name: id, short: '?', players: [] };
+      }
+
+      function getStandings() {
+        if (state.standingsMode === 'official') {
+          return state.teams.map(t => ({
+            team: t,
+            ...t.official,
+            diff: t.official.gf - t.official.ga
+          })).sort((a, b) => (b.pts - a.pts) || (b.diff - a.diff) || (b.gf - a.gf));
+        }
+        const map = new Map();
+        state.teams.forEach(t => map.set(t.id, { team: t, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, pts: 0 }));
+        state.matches.forEach(m => {
+          const h = map.get(m.homeId);
+          const a = map.get(m.awayId);
+          if (!h || !a) return;
+          h.played++; a.played++;
+          h.gf += m.homeGoals; h.ga += m.awayGoals;
+          a.gf += m.awayGoals; a.ga += m.homeGoals;
+          if (m.homeGoals > m.awayGoals) { h.won++; h.pts += 3; a.lost++; }
+          else if (m.homeGoals < m.awayGoals) { a.won++; a.pts += 3; h.lost++; }
+          else { h.drawn++; a.drawn++; h.pts++; a.pts++; }
+        });
+        return Array.from(map.values())
+          .map(r => ({ ...r, diff: r.gf - r.ga }))
+          .sort((a, b) => (b.pts - a.pts) || (b.diff - a.diff) || (b.gf - a.gf));
+      }
+
+      function getAllScorers() {
+        const list = [];
+        state.teams.forEach(t => {
+          t.players.forEach(p => {
+            if (p.goals > 0) list.push({ name: p.name, team: t.name, goals: p.goals });
+          });
+        });
+        return list.sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, 'cs'));
+      }
+
+      function hasConflict(roleId, teamId) {
+        return ROLES[roleId]?.conflictTeams.includes(teamId);
+      }
+
+      function render() {
+        const role = ROLES[state.activeRole];
+        const isPresident = role.id === 'president';
+        const isStaff = isPresident || role.id === 'co_owner_1' || role.id === 'co_owner_2';
+
+        document.getElementById('roleSwitcher').value = state.activeRole;
+
+        // Nav highlighting
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === activeTab;
+          if (btn.dataset.nav !== 'referees') {
+            btn.classList.toggle('bg-emerald-500/20', active);
+            btn.classList.toggle('text-emerald-300', active);
+            btn.classList.toggle('text-slate-300', !active);
+          }
+        });
+        document.querySelectorAll('.page-section').forEach(sec => {
+          sec.classList.toggle('hidden', sec.id !== `sec-${activeTab}`);
+        });
+
+        // Role banner
+        document.getElementById('roleBanner').innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-400">Aktivní role:</span>
+            <strong class="text-white">${role.name}</strong>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+              isPresident ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
+              : isStaff ? 'bg-rose-500/15 text-rose-200 border border-rose-500/40'
+              : 'bg-slate-800 text-slate-300 border border-slate-700'
+            }">${role.badge}</span>
+          </div>
+          <div class="text-xs text-slate-400">
+            ${isPresident ? 'Plná administrace, zápasy i konečné verdikty.' : isStaff ? 'Úprava zápasů povolena • hlasování o vlastním týmu uzamčeno.' : 'Pouze čtení veřejných dat.'}
+          </div>
+        `;
+
+        // Standings
+        const standings = getStandings();
+        const modeOff = document.getElementById('modeOfficialBtn');
+        const modeCalc = document.getElementById('modeCalculatedBtn');
+        modeOff.className = `px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${state.standingsMode === 'official' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`;
+        modeCalc.className = `px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${state.standingsMode === 'calculated' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`;
+
+        const note = document.getElementById('standingsModeNote');
+        if (state.standingsMode === 'official') {
+          note.classList.remove('hidden');
+          note.textContent = 'Zobrazen oficiální zápis ze screenshotu (po 3. kole: Žluté Popelnice 35:04, Mejťáci 12:21, Brambůrečci 07:15, Kopačky 06:20).';
+        } else {
+          note.classList.remove('hidden');
+          note.textContent = 'Tabulka je automaticky spočítána ze seznamu zápasů v sekci Výsledky.';
+        }
+
+        const pad = n => String(n).padStart(2, '0');
+        document.getElementById('standingsBody').innerHTML = standings.map((r, i) => `
+          <tr class="${i === 0 ? 'bg-emerald-500/10' : ''}">
+            <td class="py-3 px-2 font-black text-emerald-300">${i + 1}.</td>
+            <td class="py-3 px-2 font-semibold text-white">${r.team.name}</td>
+            <td class="py-3 px-2 text-center">${r.played}</td>
+            <td class="py-3 px-2 text-center text-emerald-300 font-semibold">${r.won}</td>
+            <td class="py-3 px-2 text-center">${r.drawn}</td>
+            <td class="py-3 px-2 text-center text-rose-300">${r.lost}</td>
+            <td class="py-3 px-2 text-center font-medium">${pad(r.gf)}:${pad(r.ga)}</td>
+            <td class="py-3 px-2 text-center ${r.diff >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${r.diff > 0 ? '+' + r.diff : r.diff}</td>
+            <td class="py-3 px-2 text-center font-black text-white">${r.pts}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('homeStandings').innerHTML = standings.map((r, i) => `
+          <div class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="font-black text-emerald-300 w-5">${i + 1}.</span>
+              <span class="font-semibold text-white">${r.team.name}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-slate-400">${pad(r.gf)}:${pad(r.ga)}</span>
+              <span class="font-black text-emerald-300">${r.pts} b</span>
+            </div>
+          </div>
+        `).join('');
+
+        // Scorers
+        const scorers = getAllScorers();
+        document.getElementById('scorersBody').innerHTML = scorers.map((s, i) => `
+          <tr>
+            <td class="py-2.5 px-2 text-slate-400">${i + 1}.</td>
+            <td class="py-2.5 px-2 font-semibold text-white">${s.name}</td>
+            <td class="py-2.5 px-2 text-slate-400">${s.team}</td>
+            <td class="py-2.5 px-2 text-center font-black text-emerald-300">${s.goals}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('homeTopScorers').innerHTML = scorers.slice(0, 3).map((s, i) => `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-400">${i + 1}. místo • ${s.team}</div>
+              <div class="font-bold text-white mt-0.5">${s.name}</div>
+            </div>
+            <div class="text-xl font-black text-emerald-300">${s.goals} G</div>
+          </div>
+        `).join('');
+
+        // Matches
+        document.getElementById('addMatchBox').classList.toggle('hidden', !isStaff);
+        const teamOpts = state.teams.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+        document.getElementById('mHome').innerHTML = teamOpts;
+        document.getElementById('mAway').innerHTML = teamOpts;
+        document.getElementById('sTeam').innerHTML = teamOpts;
+
+        const rf = document.getElementById('roundFilter').value;
+        const filtered = state.matches.filter(m => rf === 'all' || String(m.round) === rf);
+        document.getElementById('matchesList').innerHTML = filtered.map(m => `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <span><strong class="text-emerald-300">${m.round}. kolo</strong> • ${m.date}</span>
+              <span>${m.venue}</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm sm:text-base font-bold text-white">
+                <span>${getTeam(m.homeId).name}</span>
+                <span class="px-3 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-black">${m.homeGoals}:${m.awayGoals}</span>
+                <span>${getTeam(m.awayId).name}</span>
+              </div>
+              ${isStaff ? `<button data-del-match="${m.id}" class="text-xs text-rose-400 hover:underline cursor-pointer">Smazat</button>` : ''}
+            </div>
+            ${m.events ? `<div class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/80">${m.events}</div>` : ''}
+          </div>
+        `).join('');
+
+        document.getElementById('homeRecentResults').innerHTML = state.matches.filter(m => m.round === 3).map(m => `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 space-y-1">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-semibold text-white">${getTeam(m.homeId).name} vs ${getTeam(m.awayId).name}</span>
+              <span class="font-black text-emerald-300">${m.homeGoals}:${m.awayGoals}</span>
+            </div>
+            <div class="text-[11px] text-slate-400">${m.venue} • ${m.date}</div>
+          </div>
+        `).join('');
+
+        // Teams
+        document.getElementById('teamsGrid').innerHTML = state.teams.map(t => `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-black text-white">${t.name}</h2>
+                ${t.altName !== t.name ? `<div class="text-[11px] text-slate-400">V soupisce také jako: ${t.altName}</div>` : ''}
+              </div>
+              <span class="px-2.5 py-0.5 rounded bg-slate-800 text-emerald-300 text-xs font-bold">${t.short}</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${t.description}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+              ${t.players.map(p => `
+                <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800/80 rounded-lg px-2.5 py-1.5 text-xs">
+                  <span class="text-slate-100 font-medium">
+                    ${p.name}
+                    ${p.year ? `<span class="text-slate-500 ml-1">${p.year}</span>` : ''}
+                    ${p.note ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold">${p.note}</span>` : ''}
+                  </span>
+                  <span class="font-bold ${p.goals > 0 ? 'text-emerald-300' : 'text-slate-500'}">${p.goals} G</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        // Streams
+        document.getElementById('addStreamBox').classList.toggle('hidden', !isStaff);
+        document.getElementById('streamsList').innerHTML = state.streams.map(st => `
+          <div class="bg-slate-950/70 border border-purple-500/30 rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-1">
+              <span class="inline-block px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[11px] font-bold">${st.platform || 'Stream'}</span>
+              <h3 class="text-lg font-bold text-white">${st.title}</h3>
+              <div class="text-xs text-slate-400 break-all">${st.url}</div>
+            </div>
+            <a href="${st.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition">
+              Sledovat přenos →
+            </a>
+          </div>
+        `).join('');
+
+        // Referees & Sanctions
+        document.getElementById('newSanctionBox').classList.toggle('hidden', !isStaff);
+        const selTeam = document.getElementById('sTeam').value;
+        document.getElementById('sanctionFormLockMsg').classList.toggle('hidden', !(isStaff && hasConflict(role.id, selTeam)));
+
+        document.getElementById('sanctionsList').innerHTML = state.sanctions.map(s => {
+          const locked = hasConflict(role.id, s.teamId);
+          const statusMap = {
+            proposed: { text: 'Navrženo', cls: 'bg-slate-800 text-slate-200' },
+            approved: { text: 'Schváleno', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' },
+            overruled: { text: 'Přehlasováno Samuelem Poppem', cls: 'bg-amber-500/20 text-amber-200 border border-amber-400/40' },
+            closed: { text: 'Uzavřeno', cls: 'bg-slate-700 text-slate-200' }
+          };
+          const st = statusMap[s.status] || statusMap.proposed;
+          return `
+            <div class="bg-slate-950/70 border ${locked ? 'border-rose-500/60' : 'border-slate-800'} rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="font-bold text-white">${s.player} <span class="text-xs font-normal text-slate-400">(${getTeam(s.teamId).name})</span></div>
+                  <div class="text-xs text-slate-300 mt-0.5">${s.offense}</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${locked ? `<span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-200 text-xs font-bold">Střet zájmů – hlasování uzamčeno</span>` : ''}
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${st.cls}">${st.text}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 pt-2 border-t border-slate-800/70">
+                <div>
+                  Návrh: <strong class="text-slate-200">${s.proposedBan} záp.</strong> •
+                  Finální stopka: <strong class="text-amber-300">${s.finalBan !== null ? s.finalBan + ' záp.' : 'čeká na potvrzení'}</strong>
+                  ${s.decidedBy ? ` • Rozhodl: <strong class="text-white">${s.decidedBy}</strong>` : ''}
+                </div>
+                ${isPresident ? `
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input type="number" min="0" max="20" value="${s.finalBan ?? s.proposedBan}" data-ban-input="${s.id}" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-center" />
+                    <button data-approve="${s.id}" class="px-3 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer">Schválit</button>
+                    <button data-overrule="${s.id}" class="px-3 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold cursor-pointer">Přehlasovat</button>
+                    <button data-close="${s.id}" class="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">Uzavřít</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Backup & Audit
+        document.getElementById('backupControls').classList.toggle('hidden', !isStaff);
+        document.getElementById('auditLogList').innerHTML = state.auditLog.map(a => `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-slate-200">${a.detail}</span>
+            <span class="text-slate-500">${a.actor} • ${a.time}</span>
+          </div>
+        `).join('');
+
+        saveState();
+      }
+
+      // Event Listeners
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => { activeTab = btn.dataset.nav; render(); });
+      });
+
+      document.getElementById('roleSwitcher').addEventListener('change', e => {
+        state.activeRole = e.target.value;
+        toast(`Aktivní role: ${ROLES[state.activeRole].name}`);
+        render();
+      });
+
+      document.getElementById('modeOfficialBtn').addEventListener('click', () => { state.standingsMode = 'official'; render(); });
+      document.getElementById('modeCalculatedBtn').addEventListener('click', () => { state.standingsMode = 'calculated'; render(); });
+      document.getElementById('roundFilter').addEventListener('change', render);
+      document.getElementById('sTeam').addEventListener('change', render);
+
+      document.getElementById('addMatchForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const homeId = document.getElementById('mHome').value;
+        const awayId = document.getElementById('mAway').value;
+        if (homeId === awayId) return toast('Domácí a hosté musí být různé týmy.', 'error');
+        const m = {
+          id: 'm_' + Date.now(),
+          round: Number(document.getElementById('mRound').value || 1),
+          date: document.getElementById('mDate').value.trim(),
+          venue: document.getElementById('mVenue').value.trim(),
+          homeId,
+          awayId,
+          homeGoals: Number(document.getElementById('mHomeGoals').value || 0),
+          awayGoals: Number(document.getElementById('mAwayGoals').value || 0),
+          events: document.getElementById('mEvents').value.trim()
+        };
+        state.matches.push(m);
+        state.standingsMode = 'calculated';
+        addAudit(`Přidán zápas ${m.round}. kola: ${getTeam(homeId).name} ${m.homeGoals}:${m.awayGoals} ${getTeam(awayId).name}`);
+        e.target.reset();
+        toast('Zápas přidán a tabulka přepočítána.');
+        render();
+      });
+
+      document.getElementById('matchesList').addEventListener('click', e => {
+        const id = e.target.dataset.delMatch;
+        if (!id) return;
+        state.matches = state.matches.filter(m => m.id !== id);
+        addAudit(`Smazán zápas ${id}`);
+        toast('Zápas smazán.');
+        render();
+      });
+
+      document.getElementById('addStreamForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('sTitle').value.trim();
+        const url = document.getElementById('sUrl').value.trim();
+        state.streams.unshift({ id: 'st_' + Date.now(), title, url, platform: url.includes('twitch') ? 'Twitch' : 'Stream' });
+        addAudit(`Přidán videopřenos: ${title}`);
+        e.target.reset();
+        toast('Videopřenos přidán.');
+        render();
+      });
+
+      document.getElementById('newSanctionForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const teamId = document.getElementById('sTeam').value;
+        if (hasConflict(state.activeRole, teamId)) {
+          return toast('Střet zájmů – hlasování uzamčeno. U tohoto týmu nesmíte zadávat trest.', 'error');
+        }
+        const player = document.getElementById('sPlayer').value.trim();
+        const offense = document.getElementById('sOffense').value.trim();
+        const proposedBan = Number(document.getElementById('sBan').value || 0);
+        state.sanctions.unshift({
+          id: 's_' + Date.now(),
+          teamId,
+          player,
+          offense,
+          proposedBan,
+          finalBan: state.activeRole === 'president' ? proposedBan : null,
+          status: state.activeRole === 'president' ? 'approved' : 'proposed',
+          decidedBy: state.activeRole === 'president' ? 'Samuel Popp' : null
+        });
+        addAudit(`Nový disciplinární případ: ${player} (${getTeam(teamId).name}), návrh ${proposedBan} záp.`);
+        e.target.reset();
+        toast('Případ uložen.');
+        render();
+      });
+
+      document.getElementById('sanctionsList').addEventListener('click', e => {
+        const approveId = e.target.dataset.approve;
+        const overruleId = e.target.dataset.overrule;
+        const closeId = e.target.dataset.close;
+        const id = approveId || overruleId || closeId;
+        if (!id || state.activeRole !== 'president') return;
+
+        const s = state.sanctions.find(x => x.id === id);
+        if (!s) return;
+        const val = Number(document.querySelector(`[data-ban-input="${id}"]`)?.value ?? s.proposedBan);
+        s.finalBan = val;
+        s.decidedBy = 'Samuel Popp';
+        s.status = approveId ? 'approved' : overruleId ? 'overruled' : 'closed';
+        addAudit(`Verdikt (${s.status}): ${s.player} (${getTeam(s.teamId).name}) – ${val} záp. stopka.`);
+        toast('Rozhodnutí uloženo.');
+        render();
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'mytsko-chocenska-liga-zaloha.json';
+        a.click();
+        toast('Záloha JSON exportována.');
+      });
+
+      document.getElementById('importInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            state = JSON.parse(reader.result);
+            addAudit('Importována JSON záloha dat.');
+            toast('Data úspěšně importována.');
+            render();
+          } catch {
+            toast('Neplatný JSON soubor.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        state = structuredClone(defaultState);
+        localStorage.removeItem(STORAGE_KEY);
+        toast('Výchozí data obnovena.');
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
